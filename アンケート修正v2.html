@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNS利用状況アンケート</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --primary: #6366f1;
+    --primary-light: #818cf8;
+    --accent-ig: #e1306c;
+    --accent-tw: #1da1f2;
+    --accent-yt: #ff0000;
+    --accent-tt: #010101;
+    --bg: #f8f9ff;
+    --surface: #ffffff;
+    --surface2: #f1f3ff;
+    --text: #1e1b4b;
+    --text-sub: #6b7280;
+    --border: #e0e7ff;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(99,102,241,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── Hero Header ── */
+  .hero {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 40%, #ec4899 100%);
+    padding: 48px 24px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 99px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(22px, 6vw, 34px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .hero p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+    position: relative;
+  }
+  .meta-chips {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    position: relative;
+  }
+  .meta-chip {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 99px;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .progress-inner {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #6366f1, #ec4899);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── Section headers ── */
+  .section-head {
+    margin: 32px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Question Card ── */
+  .q-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s;
+  }
+  .q-card:focus-within {
+    border-color: var(--primary-light);
+  }
+  .q-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-light);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.55;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .q-hint {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  /* ── Radio / Checkbox ── */
+  .option-list { display: flex; flex-direction: column; gap: 8px; }
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-size: 14px;
+    user-select: none;
+  }
+  .option-label:hover {
+    border-color: var(--primary-light);
+    background: #eef0ff;
+  }
+  .option-label input[type="radio"],
+  .option-label input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #c7d2fe;
+    background: #fff;
+    flex-shrink: 0;
+    transition: all 0.18s;
+    position: relative;
+    cursor: pointer;
+  }
+  .option-label input[type="checkbox"] {
+    border-radius: 5px;
+  }
+  .option-label input[type="radio"]:checked,
+  .option-label input[type="checkbox"]:checked {
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+  }
+  .option-label input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .option-label input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .option-label:has(input:checked) {
+    border-color: var(--primary);
+    background: #eef0ff;
+    color: var(--primary);
+    font-weight: 500;
+  }
+
+  /* SNS icon chips */
+  .sns-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+  .sns-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-size: 13px;
+    font-weight: 500;
+    user-select: none;
+  }
+  .sns-chip:hover { border-color: var(--primary-light); background: #eef0ff; }
+  .sns-chip input { display: none; }
+  .sns-chip:has(input:checked) {
+    border-color: var(--primary);
+    background: #eef0ff;
+    color: var(--primary);
+  }
+  .sns-icon { font-size: 18px; }
+
+  /* Scale ── */
+  .scale-wrap { display: flex; gap: 6px; justify-content: space-between; }
+  .scale-item { flex: 1; }
+  .scale-item input { display: none; }
+  .scale-item label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 4px 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-size: 18px;
+    text-align: center;
+  }
+  .scale-item label span { font-size: 10px; color: var(--text-sub); line-height: 1.3; }
+  .scale-item input:checked + label {
+    border-color: var(--primary);
+    background: #eef0ff;
+  }
+  .scale-item label:hover { border-color: var(--primary-light); }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    min-height: 100px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--surface2);
+    color: var(--text);
+    resize: vertical;
+    transition: border-color 0.18s;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--primary); background: #fff; }
+  textarea::placeholder { color: #a5b4fc; }
+
+  /* Note box */
+  .note {
+    background: #fef9c3;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12.5px;
+    color: #78350f;
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+
+  /* Required badge */
+  .required {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #ec4899;
+    background: #fce7f3;
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .optional {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-sub);
+    background: var(--surface2);
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* Submit */
+  .submit-area {
+    text-align: center;
+    padding: 32px 0 8px;
+  }
+  .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    border: none;
+    padding: 16px 48px;
+    border-radius: 99px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(99,102,241,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(99,102,241,0.45);
+  }
+  .btn-submit:active { transform: translateY(0); }
+  .submit-note {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-top: 12px;
+  }
+
+  /* Thank you */
+  .thankyou {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+  }
+  .thankyou-icon { font-size: 56px; margin-bottom: 16px; }
+  .thankyou h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+  .thankyou p { font-size: 14px; color: var(--text-sub); }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">📊 アンケート調査</div>
+  <h1>SNS利用状況に関する<br>アンケート</h1>
+  <p>本アンケートは、SNSの利用実態を調査するためのものです。いただいた回答は統計的に処理し、個人を特定することはありません。</p>
+  <div class="meta-chips">
+    <span class="meta-chip">⏱ 約3〜5分</span>
+    <span class="meta-chip">🔒 個人情報は収集しません</span>
+    <span class="meta-chip">📱 スマホ対応</span>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-label">
+      <span id="prog-label">回答状況</span>
+      <span id="prog-pct">0 / 15 問</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ===== SECTION 1 ===== -->
+<div class="section-head">
+  <div class="section-icon">👤</div>
+  <div class="section-title">基本情報</div>
+</div>
+
+<!-- Q1 -->
+<div class="q-card">
+  <div class="q-num">Q1</div>
+  <div class="q-text">あなたの年齢（年代）を教えてください。<span class="required">必須</span></div>
+  <div class="q-hint">単一選択</div>
+  <div class="option-list">
+    <label class="option-label"><input type="radio" name="q1" value="10代"> 10代</label>
+    <label class="option-label"><input type="radio" name="q1" value="20代"> 20代</label>
+    <label class="option-label"><input type="radio" name="q1" value="30代"> 30代</label>
+    <label class="option-label"><input type="radio" name="q1" value="40代"> 40代</label>
+    <label class="option-label"><input type="radio" name="q1" value="50代"> 50代</label>
+    <label class="option-label"><input type="radio" name="q1" value="60代以上"> 60代以上</label>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="q-card">
+  <div class="q-num">Q2</div>
+  <div class="q-text">ご職業を教えてください。<span class="required">必須</span></div>
+  <div class="q-hint">単一選択</div>
+  <div class="option-list">
+    <label class="option-label"><input type="radio" name="q2" value="学生"> 学生</label>
+    <label class="option-label"><input type="radio" name="q2" value="会社員"> 会社員</label>
+    <label class="option-label"><input type="radio" name="q2" value="自営業・フリーランス"> 自営業・フリーランス</label>
+    <label class="option-label"><input type="radio" name="q2" value="主婦・主夫"> 主婦・主夫</label>
+    <label class="option-label"><input type="radio" name="q2" value="その他"> その他</label>
+  </div>
+</div>
+
+<!-- ===== SECTION 2 ===== -->
+<div class="section-head">
+  <div class="section-icon">📱</div>
+  <div class="section-title">SNS利用状況</div>
+</div>
+
+<!-- Q3 -->
+<div class="q-card">
+  <div class="q-num">Q3</div>
+  <div class="q-text">現在、利用しているSNSをすべて教えてください。<span class="required">必須</span></div>
+  <div class="q-hint">複数選択可</div>
+  <div class="sns-grid">
+    <label class="sns-chip"><input type="checkbox" name="q3" value="X"> <span class="sns-icon">𝕏</span> X（旧Twitter）</label>
+    <label class="sns-chip"><input type="checkbox" name="q3" value="Instagram"> <span class="sns-icon">📸</span> Instagram</label>
+    <label class="sns-chip"><input type="checkbox" name="q3" value="TikTok"> <span class="sns-icon">🎵</span> TikTok</label>
+    <label class="sns-chip"><input type="checkbox" name="q3" value="YouTube"> <span class="sns-icon">▶️</span> YouTube</label>
+    <label class="sns-chip"><input type="checkbox" name="q3" value="Facebook"> <span class="sns-icon">📘</span> Facebook</label>
+    <label class="sns-chip"><input type="checkbox" name="q3" value="LINE"> <span class="sns-icon">💬</span> LINE</label>
+    <label class="sns-chip"><input type="checkbox" name="q3" value="その他"> <span class="sns-icon">➕</span> その他</label>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="q-card">
+  <div class="q-num">Q4</div>
+  <div class="q-text">その中で「最も」利用時間が長いSNSはどれですか？<span class="required">必須</span></div>
+  <div class="q-hint">単一選択</div>
+  <div class="option-list">
+    <label class="option-label"><input type="radio" name="q4" value="X"> X（旧Twitter）</label>
+    <label class="option-label"><input type="radio" name="q4" value="Instagram"> Instagram</label>
+    <label class="option-label"><input type="radio" name="q4" value="TikTok"> TikTok</label>
+    <label class="option-label"><input type="radio" name="q4" value="YouTube"> YouTube</label>
+    <label class="option-label"><input type="radio" name="q4" value="Facebook"> Facebook</label>
+    <label class="option-label"><input type="radio" name="q4" value="LINE"> LINE</label>
+    <label class="option-label"><input type="radio" name="q4" value="その他"> その他</label>
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="q-card">
+  <div class="q-num">Q5</div>
+  <div class="q-text">SNSを利用する主な目的は何ですか？<span class="required">必須</span></div>
+  <div class="q-hint">複数選択・上位3つまで</div>
+  <div class="option-list">
+    <label class="option-label"><input type="checkbox" name="q5" value="友人・知人とのコミュニケーション"> 友人・知人とのコミュニケーション</label>
+    <label class="option-label"><input type="checkbox" name="q5" value="趣味や興味のある情報の収集"> 趣味や興味のある情報の収集</label>
+    <label class="option-label"><input type="checkbox" name="q5" value="暇つぶし・エンターテインメント"> 暇つぶし・エンターテインメント</label>
+    <label class="option-label"><input type="checkbox" name="q5" value="ニュースやトレンドの把握"> ニュースやトレンドの把握</label>
+    <label class="option-label"><input type="checkbox" name="q5" value="商品やサービスの口コミ・レビュー確認"> 商品やサービスの口コミ・レビュー確認</label>
+    <label class="option-label"><input type="checkbox" name="q5" value="自分自身の情報発信・活動記録"> 自分自身の情報発信・活動記録</label>
+    <label class="option-label"><input type="checkbox" name="q5" value="その他"> その他（自由記述）</label>
+  </div>
+  <textarea placeholder="「その他」を選んだ方はこちらに内容をご記入ください（任意）" style="margin-top:10px;"></textarea>
+</div>
+
+<!-- ===== SECTION 3 ===== -->
+<div class="section-head">
+  <div class="section-icon">🛍️</div>
+  <div class="section-title">購買行動・広告</div>
+</div>
+
+<!-- Q6 -->
+<div class="q-card">
+  <div class="q-num">Q6</div>
+  <div class="q-text">SNSの情報をきっかけに、実際に商品を購入したりサービスを利用したことはありますか？<span class="required">必須</span></div>
+  <div class="q-hint">単一選択</div>
+  <div class="option-list">
+    <label class="option-label"><input type="radio" name="q6" value="よくある"> よくある</label>
+    <label class="option-label"><input type="radio" name="q6" value="たまにある"> たまにある</label>
+    <label class="option-label"><input type="radio" name="q6" value="ほとんどない"> ほとんどない</label>
+    <label class="option-label"><input type="radio" name="q6" value="全く経験がない"> 全く経験がない</label>
+  </div>
+</div>
+
+<!-- Q7 -->
+<div class="q-card">
+  <div class="q-num">Q7</div>
+  <div class="q-text">SNSを利用していて、最近面白いと感じたトレンドや、逆に不満に感じていることがあれば自由に教えてください。<span class="optional">任意</span></div>
+  <div class="q-hint">自由記述</div>
+  <textarea placeholder="例：ショート動画が増えすぎて疲れる、新しい機能が便利だった、など"></textarea>
+</div>
+
+<!-- Q8 -->
+<div class="q-card">
+  <div class="q-num">Q8</div>
+  <div class="q-text">SNSの情報をきっかけに商品を購入した際、どのような情報が決め手になりましたか？<span class="required">必須</span></div>
+  <div class="q-hint">複数選択可</div>
+  <div class="option-list">
+    <label class="option-label"><input type="checkbox" name="q8" value="友人や知人の実際の口コミ"> 友人や知人の実際の口コミ</label>
+    <label class="option-label"><input type="checkbox" name="q8" value="インフルエンサー・クリエイターの紹介"> インフルエンサー・クリエイターの紹介</label>
+    <label class="option-label"><input type="checkbox" name="q8" value="企業や公式アカウントの投稿"> 企業や公式アカウントの投稿</label>
+    <label class="option-label"><input type="checkbox" name="q8" value="タイムラインに流れてきた広告"> タイムラインに流れてきた広告</label>
+    <label class="option-label"><input type="checkbox" name="q8" value="一般ユーザーのリアルなレビュー（UGC）"> 一般ユーザーのリアルなレビュー（UGC）</label>
+    <label class="option-label"><input type="checkbox" name="q8" value="わからない・購入経験なし"> わからない・購入経験なし</label>
+  </div>
+</div>
+
+<!-- Q9 -->
+<div class="q-card">
+  <div class="q-num">Q9</div>
+  <div class="q-text">SNS上の広告に対して、どのような印象を持っていますか？<span class="required">必須</span></div>
+  <div class="q-hint">単一選択</div>
+  <div class="option-list">
+    <label class="option-label"><input type="radio" name="q9" value="自分の興味に合っていればクリックする"> 自分の興味に合っていればクリックする・参考にする</label>
+    <label class="option-label"><input type="radio" name="q9" value="有益な情報であれば気にならない"> 有益な情報であれば気にならない</label>
+    <label class="option-label"><input type="radio" name="q9" value="どちらとも言えない"> <strong>どちらとも言えない</strong></label>
+    <label class="option-label"><input type="radio" name="q9" value="あまり見ない・飛ばす"> あまり見ない・スクロールして飛ばす</label>
+    <label class="option-label"><input type="radio" name="q9" value="不快に感じる"> 不快に感じる・邪魔だと感じる</label>
+    <label class="option-label"><input type="radio" name="q9" value="気にしたことがない"> 気にしたことがない</label>
+  </div>
+</div>
+
+<!-- ===== SECTION 4 ===== -->
+<div class="section-head">
+  <div class="section-icon">🔍</div>
+  <div class="section-title">利用行動・コンテンツ</div>
+</div>
+
+<!-- Q10 -->
+<div class="q-card">
+  <div class="q-num">Q10</div>
+  <div class="q-text">わからないことや欲しい商品について調べる際、検索エンジンよりもSNSの検索機能を使うことはありますか？<span class="required">必須</span></div>
+  <div class="q-hint">単一選択</div>
+  <div class="option-list">
+    <label class="option-label"><input type="radio" name="q10" value="常にSNSで検索する"> 常にSNSで検索する</label>
+    <label class="option-label"><input type="radio" name="q10" value="ジャンルによってはSNSで検索する"> ジャンル（美容・グルメなど）によってはSNSで検索する</label>
+    <label class="option-label"><input type="radio" name="q10" value="基本的には検索エンジンを使う"> 基本的には検索エンジン（Google・Yahooなど）を使う</label>
+    <label class="option-label"><input type="radio" name="q10" value="SNSで検索することは全くない"> SNSで検索することは全くない</label>
+  </div>
+</div>
+
+<!-- Q11 -->
+<div class="q-card">
+  <div class="q-num">Q11</div>
+  <div class="q-text">1日のうち、どの時間帯にSNSを利用することが最も多いですか？<span class="required">必須</span></div>
+  <div class="q-hint">複数選択可</div>
+  <div class="option-list">
+    <label class="option-label"><input type="checkbox" name="q11" value="朝（起床時〜通勤・通学中）"> 🌅 朝（起床時〜通勤・通学中）</label>
+    <label class="option-label"><input type="checkbox" name="q11" value="昼（休憩時間など）"> ☀️ 昼（休憩時間など）</label>
+    <label class="option-label"><input type="checkbox" name="q11" value="夕方〜夜（帰宅中など）"> 🌆 夕方〜夜（帰宅中など）</label>
+    <label class="option-label"><input type="checkbox" name="q11" value="夜間（就寝前など）"> 🌙 夜間（就寝前など）</label>
+  </div>
+</div>
+
+<!-- Q12 -->
+<div class="q-card">
+  <div class="q-num">Q12</div>
+  <div class="q-text">SNSで好んで見るコンテンツの形式はどれですか？<span class="required">必須</span></div>
+  <div class="q-hint">複数選択・上位3つまで</div>
+  <div class="option-list">
+    <label class="option-label"><input type="checkbox" name="q12" value="ショート動画"> 🎬 ショート動画（TikTok・Reels・YouTubeショートなど）</label>
+    <label class="option-label"><input type="checkbox" name="q12" value="長尺動画"> 📹 長尺動画（10分以上のYouTube動画など）</label>
+    <label class="option-label"><input type="checkbox" name="q12" value="写真・画像メインの投稿"> 🖼️ 写真や画像がメインの投稿</label>
+    <label class="option-label"><input type="checkbox" name="q12" value="テキストメインの投稿"> 📝 テキスト（文章）がメインの投稿</label>
+    <label class="option-label"><input type="checkbox" name="q12" value="ライブ配信"> 🔴 ライブ配信</label>
+    <label class="option-label"><input type="checkbox" name="q12" value="ストーリーズ"> ⏱️ 24時間で消える投稿（ストーリーズなど）</label>
+    <label class="option-label"><input type="checkbox" name="q12" value="その他"> ➕ その他（自由記述）</label>
+  </div>
+  <textarea placeholder="「その他」を選んだ方はこちらに内容をご記入ください（任意）" style="margin-top:10px;"></textarea>
+</div>
+
+<!-- Q13 -->
+<div class="q-card">
+  <div class="q-num">Q13</div>
+  <div class="q-text">ご自身で投稿や発信（リポスト・いいね含む）を行う頻度はどのくらいですか？<span class="required">必須</span></div>
+  <div class="q-hint">単一選択</div>
+  <div class="option-list">
+    <label class="option-label"><input type="radio" name="q13" value="ほぼ毎日発信している"> ほぼ毎日発信している</label>
+    <label class="option-label"><input type="radio" name="q13" value="週に数回程度発信している"> 週に数回程度発信している</label>
+    <label class="option-label"><input type="radio" name="q13" value="たまに発信・リアクションをする程度"> たまに発信・リアクションをする程度</label>
+    <label class="option-label"><input type="radio" name="q13" value="見る専門（ロム専）"> 見る専門（ロム専）で、自らは発信しない</label>
+  </div>
+</div>
+
+<!-- ===== SECTION 5 ===== -->
+<div class="section-head">
+  <div class="section-icon">💭</div>
+  <div class="section-title">SNSに対する意識</div>
+</div>
+
+<!-- Q14 -->
+<div class="q-card">
+  <div class="q-num">Q14</div>
+  <div class="q-text">SNSを利用していて「SNS疲れ」を感じることはありますか？<span class="required">必須</span></div>
+  <div class="q-hint">単一選択</div>
+  <div class="option-list">
+    <label class="option-label"><input type="radio" name="q14" value="よく感じる"> よく感じる</label>
+    <label class="option-label"><input type="radio" name="q14" value="たまに感じる"> たまに感じる</label>
+    <label class="option-label"><input type="radio" name="q14" value="どちらとも言えない"> <strong>どちらとも言えない</strong></label>
+    <label class="option-label"><input type="radio" name="q14" value="あまり感じない"> あまり感じない</label>
+    <label class="option-label"><input type="radio" name="q14" value="全く感じない"> 全く感じない</label>
+  </div>
+</div>
+
+<!-- Q15 -->
+<div class="q-card">
+  <div class="q-num">Q15</div>
+  <div class="q-text">SNS上の情報（ニュースやトレンド）の「正確性」について、どの程度信頼していますか？<span class="required">必須</span></div>
+  <div class="q-hint">単一選択</div>
+  <div class="scale-wrap">
+    <div class="scale-item">
+      <input type="radio" name="q15" id="q15-1" value="非常に信頼している">
+      <label for="q15-1">😊<span>非常に信頼している</span></label>
+    </div>
+    <div class="scale-item">
+      <input type="radio" name="q15" id="q15-2" value="ある程度信頼している">
+      <label for="q15-2">🙂<span>ある程度信頼している</span></label>
+    </div>
+    <div class="scale-item">
+      <input type="radio" name="q15" id="q15-3" value="どちらとも言えない">
+      <label for="q15-3">😐<span>どちらとも言えない</span></label>
+    </div>
+    <div class="scale-item">
+      <input type="radio" name="q15" id="q15-4" value="あまり信頼していない">
+      <label for="q15-4">😕<span>あまり信頼していない</span></label>
+    </div>
+    <div class="scale-item">
+      <input type="radio" name="q15" id="q15-5" value="全く信頼していない">
+      <label for="q15-5">😟<span>全く信頼していない</span></label>
+    </div>
+  </div>
+</div>
+
+<!-- Submit -->
+<div class="submit-area">
+  <button class="btn-submit" onclick="submitForm()">
+    回答を送信する ✨
+  </button>
+  <div class="submit-note">送信後も個人情報が収集されることはありません</div>
+</div>
+
+<!-- Thank you -->
+<div class="thankyou" id="thankyou">
+  <div class="thankyou-icon">🎉</div>
+  <h2>ご回答ありがとうございました！</h2>
+  <p>いただいたご意見は今後のSNSマーケティング研究に大切に活用させていただきます。</p>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// Progress tracking
+function updateProgress() {
+  const total = 15;
+  let answered = 0;
+  for (let i = 1; i <= total; i++) {
+    const els = document.querySelectorAll(`[name="q${i}"]:checked`);
+    if (els.length > 0) answered++;
+  }
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = answered + ' / ' + total + ' 問';
+}
+document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => {
+  el.addEventListener('change', updateProgress);
+});
+
+function submitForm() {
+  document.querySelector('.submit-area').style.display = 'none';
+  document.getElementById('thankyou').style.display = 'block';
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('prog-pct').textContent = '15 / 15 問';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
